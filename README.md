@@ -3,7 +3,15 @@
 Physical Analysis records simulated episodes (NablaEngine, MuJoCo, PhysX) and shows them in a page: tabs for recordings, filters over their episodes, a grid of 3D replays
 playing together, and an inspector for the episode clicked, with contact points, force arrows, the goal, keypoints
 and plots (distance to the goal, reward and its terms, normal force, or any series you name). Every caption, plot,
-filter and key can be set per embed. The data format and the Python writer are in [docs/format.md](docs/format.md); the skill for agents is
+filter and key can be set per embed.
+
+![The grid: recordings as tabs, a tool filter with counts, and 24 clips replaying together](docs/images/grid.webp)
+
+![The inspector: one clip with its contact points and force arrows, the goal, and plots of keypoint distance, reward terms and normal force](docs/images/inspector.webp)
+
+<sub>Screenshots of the Play2Perfect benchmark page, which embeds the viewer: a robot hand moving tools to goal poses.</sub>
+
+The data format and the Python writer are in [docs/format.md](docs/format.md); the skill for agents is
 [skill/SKILL.md](skill/SKILL.md).
 
 ```
