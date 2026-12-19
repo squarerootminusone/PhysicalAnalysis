@@ -18,7 +18,12 @@ declare global { interface Window { katex?: { renderToString(tex: string, opts?:
 let tipEl: HTMLDivElement | null = null;
 /** The one tooltip of all panels: the series' formula (KaTeX when the page has it) and its help. */
 function tip(): HTMLDivElement {
-  if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "pa-stip"; tipEl.hidden = true; document.body.appendChild(tipEl); }
+  if (!tipEl) {                                  // in a .pa wrapper of its own on the body: the viewer's CSS is scoped
+    const wrap = document.createElement("div");  // under .pa, and the viewer's host may be transformed (fixed would follow it)
+    wrap.className = "pa"; wrap.style.cssText = "position:static;width:0;height:0;margin:0;padding:0;border:0";
+    tipEl = document.createElement("div"); tipEl.className = "pa-stip"; tipEl.hidden = true;
+    wrap.appendChild(tipEl); document.body.appendChild(wrap);
+  }
   return tipEl;
 }
 const escHTML = (t: string) => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
