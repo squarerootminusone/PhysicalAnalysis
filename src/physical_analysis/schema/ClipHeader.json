@@ -1,0 +1,133 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/ClipHeader",
+ "definitions": {
+  "ClipHeader": {
+   "type": "object",
+   "properties": {
+    "format": {
+     "type": "string",
+     "const": "nabla.clips"
+    },
+    "version": {
+     "type": "number",
+     "const": 1
+    },
+    "frames": {
+     "type": "number"
+    },
+    "dt": {
+     "type": "number"
+    },
+    "nbody": {
+     "type": "number",
+     "description": "Bodies per pose; the scene's bodies in order."
+    },
+    "scene": {
+     "type": "string"
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names of the scalar series, in the order of the /clip/scalars blocks. Dotted names group: \"terms.reach\"."
+    },
+    "meta": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/definitions/FieldValue"
+     }
+    },
+    "ncontacts": {
+     "type": "number"
+    },
+    "napplied": {
+     "type": "number"
+    },
+    "contacts": {
+     "anyOf": [
+      {
+       "$ref": "#/definitions/ContactInfo"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Where the contacts come from; null when the episode has none."
+    },
+    "keypoints": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "description": "Points in the object body's frame, drawn on the object and on the goal."
+    },
+    "objectBody": {
+     "type": "number",
+     "description": "Index of the body the task is about."
+    },
+    "poses": {
+     "type": "string",
+     "enum": [
+      "bodies",
+      "qpos"
+     ],
+     "description": "\"bodies\": body poses stored (/clip/poses); \"qpos\": generalized positions (/clip/qpos), posed with the scene's kinematics. Absent means \"bodies\"."
+    }
+   },
+   "required": [
+    "format",
+    "version",
+    "frames",
+    "dt",
+    "nbody",
+    "scene",
+    "series",
+    "meta",
+    "ncontacts",
+    "contacts"
+   ],
+   "description": "The \"clip\" metadata record of an episode file (JSON in its \"json\" key)."
+  },
+  "FieldValue": {
+   "type": [
+    "string",
+    "number",
+    "boolean",
+    "null"
+   ],
+   "description": "A value of an episode field: what filters and caption templates read."
+  },
+  "ContactInfo": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "\"nablaengine\", \"mujoco\", \"physx\", ..."
+    },
+    "solver": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "Solver settings, free text."
+    },
+    "convention": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "source",
+    "solver",
+    "convention"
+   ]
+  }
+ }
+}

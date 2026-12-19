@@ -1,0 +1,37 @@
+{
+  "name": "physical-analysis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Clip viewer for simulated episodes: a grid of 3D replays with filters, an inspector with contacts, forces and plots",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/physical-analysis.mjs",
+  "types": "dist/types/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/types/index.d.ts", "import": "./dist/physical-analysis.mjs" },
+    "./standalone": "./dist/physical-analysis.js"
+  },
+  "files": ["dist", "schema"],
+  "scripts": {
+    "build": "node tools/build.ts",
+    "check": "tsc --noEmit",
+    "schema": "node tools/schema.ts",
+    "test": "node --test test/*.test.ts"
+  },
+  "peerDependencies": { "three": ">=0.160" },
+  "dependencies": {
+    "@mcap/core": "^2.4.0",
+    "@zag-js/slider": "^1.49.5",
+    "@zag-js/tabs": "^1.49.5",
+    "@zag-js/toggle-group": "^1.49.5",
+    "@zag-js/vanilla": "^1.49.5",
+    "fzstd": "^0.1.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.25.0",
+    "three": "^0.187.0",
+    "ts-json-schema-generator": "^2.4.0",
+    "typescript": "^5.9.0"
+  }
+}

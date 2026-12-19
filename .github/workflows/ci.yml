@@ -1,0 +1,49 @@
+# Physical Analysis: the viewer (viewer/) and the writer (src/physical_analysis/): the TypeScript compiles and its tests pass (the decoders against
+# the Python writer's fixtures), the JSON Schemas match viewer/src/schema.ts, the bundles build, and
+# scripts/check.py passes (codecs, episode files, forward kinematics against MuJoCo, validate).
+name: Physical Analysis
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  viewer:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - run: npm ci
+      - name: Types
+        run: npx tsc --noEmit
+      - name: Decoders against the Python writer
+        run: node --experimental-strip-types --test test/*.test.ts
+      - name: JSON Schemas match src/schema.ts
+        run: node --experimental-strip-types tools/schema.ts --check
+      - name: Build
+        run: node --experimental-strip-types tools/build.ts
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install mujoco==3.17.0 numpy==2.5.4 "mcap>=1.2" "zstandard>=0.22" "jsonschema>=4"
+      - run: python -m pip install -e .
+      - name: Checks
+        run: python scripts/check.py

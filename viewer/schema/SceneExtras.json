@@ -1,0 +1,205 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/SceneExtras",
+ "definitions": {
+  "SceneExtras": {
+   "type": "object",
+   "properties": {
+    "version": {
+     "type": "number",
+     "const": 1
+    },
+    "bodies": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Body names, in pose order. Body nodes carry extras.body = their index."
+    },
+    "contactGeoms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names of the geoms that contacts refer to (the physics model's geom ids)."
+    },
+    "objectGeoms": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Contact-geom ids that belong to the object (the \"object contacts only\" overlay)."
+    },
+    "objectBody": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "keypoints": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "virtualGeoms": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Names of negative contact-geom ids (groups of an engine that merges contacts, e.g. PhysX: -5 \"object\")."
+    },
+    "kinematics": {
+     "$ref": "#/definitions/Kinematics",
+     "description": "The body tree for qpos-mode episodes (MuJoCo's mj_kinematics rules)."
+    },
+    "contactGroups": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/ContactGroup"
+     },
+     "description": "Named groups of contact geoms (finger pads, sensor patches): the object view labels, colours and draws their contacts per group. Without groups each contact geom is its own group, named by contactGeoms."
+    }
+   },
+   "required": [
+    "version",
+    "bodies",
+    "contactGeoms",
+    "objectGeoms",
+    "objectBody"
+   ],
+   "description": "scenes[0].extras.nablaClips of a scene .glb."
+  },
+  "Kinematics": {
+   "type": "object",
+   "properties": {
+    "nq": {
+     "type": "number"
+    },
+    "qpos0": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "The model's reference qpos (hinge and slide angles count from it)."
+    },
+    "bodies": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/KinematicBody"
+     },
+     "description": "Per body, in pose order; body 0 is the world."
+    }
+   },
+   "required": [
+    "nq",
+    "qpos0",
+    "bodies"
+   ]
+  },
+  "KinematicBody": {
+   "type": "object",
+   "properties": {
+    "parent": {
+     "type": "number"
+    },
+    "pos": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Position and orientation (w x y z) in the parent's frame."
+    },
+    "quat": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "joints": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/KinematicJoint"
+     }
+    }
+   },
+   "required": [
+    "parent",
+    "pos",
+    "quat",
+    "joints"
+   ]
+  },
+  "KinematicJoint": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "number",
+     "enum": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "description": "0 free, 1 ball, 2 slide, 3 hinge (MuJoCo's mjtJoint)."
+    },
+    "qposadr": {
+     "type": "number"
+    },
+    "pos": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Anchor and axis in the body's frame."
+    },
+    "axis": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "type",
+    "qposadr",
+    "pos",
+    "axis"
+   ]
+  },
+  "ContactGroup": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "color": {
+     "type": "string",
+     "description": "CSS colour; default from a palette."
+    },
+    "geoms": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Contact-geom ids (indices of contactGeoms) in the group."
+    },
+    "nodes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Scene geoms (their extras.geom names) the object view draws, see-through, where the group touches."
+    }
+   },
+   "required": [
+    "name",
+    "geoms"
+   ],
+   "description": "A named set of contact geoms, e.g. one fingertip pad."
+  }
+ }
+}

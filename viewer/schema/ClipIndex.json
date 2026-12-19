@@ -1,0 +1,158 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/ClipIndex",
+ "definitions": {
+  "ClipIndex": {
+   "type": "object",
+   "properties": {
+    "format": {
+     "type": "string",
+     "const": "nabla.clips.index"
+    },
+    "version": {
+     "type": "number",
+     "const": 1
+    },
+    "recordings": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/Recording"
+     }
+    }
+   },
+   "required": [
+    "format",
+    "version",
+    "recordings"
+   ],
+   "description": "index.json: the recordings of a clip folder."
+  },
+  "Recording": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "Unique within the index; also the folder of its episode files."
+    },
+    "label": {
+     "type": "string",
+     "description": "The tab's text."
+    },
+    "group": {
+     "type": "string",
+     "description": "Tabs with the same group sit together under the group's name."
+    },
+    "desc": {
+     "type": "string",
+     "description": "Text shown above the grid."
+    },
+    "descBy": {
+     "$ref": "#/definitions/DescBy",
+     "description": "Text and labels that depend on the value of one episode field, e.g. a different description per episode set."
+    },
+    "scene": {
+     "type": "string",
+     "description": "The scene .glb, relative to index.json."
+    },
+    "episodes": {
+     "type": "array",
+     "items": {
+      "$ref": "#/definitions/EpisodeEntry"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "scene",
+    "episodes"
+   ],
+   "description": "One recording: a set of episodes of one setup (policy, scene, engine), shown as one tab."
+  },
+  "DescBy": {
+   "type": "object",
+   "properties": {
+    "field": {
+     "type": "string"
+    },
+    "texts": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Description per field value."
+    },
+    "labels": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Label per field value (used by a ChoiceFilter on this field when it has no labels of its own)."
+    }
+   },
+   "required": [
+    "field",
+    "texts"
+   ],
+   "description": "Descriptions that depend on the value an exclusive ChoiceFilter has chosen for one field."
+  },
+  "EpisodeEntry": {
+   "type": "object",
+   "properties": {
+    "id": {
+     "type": "string",
+     "description": "Unique within the index (\"<recording>/<name>\")."
+    },
+    "file": {
+     "type": "string",
+     "description": "The MCAP file, relative to index.json."
+    },
+    "bytes": {
+     "type": "number",
+     "description": "File size in bytes (shown while loading)."
+    },
+    "frames": {
+     "type": "number"
+    },
+    "dt": {
+     "type": "number",
+     "description": "Seconds between frames."
+    },
+    "label": {
+     "type": "string",
+     "description": "One-line description (the default caption)."
+    },
+    "ok": {
+     "type": "boolean",
+     "description": "Whether the episode succeeded (the default caption colours its tag by it)."
+    },
+    "tag": {
+     "type": "string",
+     "description": "A short tag before the caption, e.g. \"6 goals\" (default: \"Success\" or \"Failure\" from ok)."
+    },
+    "meta": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/definitions/FieldValue"
+     },
+     "description": "The fields filters and templates read: tool, set, goals, seed, ... Free-form."
+    }
+   },
+   "required": [
+    "id",
+    "file",
+    "meta"
+   ],
+   "description": "An episode as the index lists it: enough to filter and caption it without opening its file."
+  },
+  "FieldValue": {
+   "type": [
+    "string",
+    "number",
+    "boolean",
+    "null"
+   ],
+   "description": "A value of an episode field: what filters and caption templates read."
+  }
+ }
+}

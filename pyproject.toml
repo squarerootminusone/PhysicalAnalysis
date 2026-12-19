@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "physical-analysis"
+version = "1.0.0"
+description = "Record simulated episodes (MCAP + glTF) for the Physical Analysis clip viewer"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "mcap>=1.2", "zstandard>=0.22", "jsonschema>=4"]
+
+[project.optional-dependencies]
+mujoco = ["mujoco>=3"]
+
+[project.scripts]
+physical-analysis = "physical_analysis.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+physical_analysis = ["schema/*.json"]

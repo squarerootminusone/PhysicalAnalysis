@@ -1,0 +1,166 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/TimeSeriesPanel",
+ "definitions": {
+  "TimeSeriesPanel": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "const": "timeseries"
+    },
+    "title": {
+     "type": "string"
+    },
+    "series": {
+     "type": "array",
+     "items": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "$ref": "#/definitions/SeriesSpec"
+       }
+      ]
+     },
+     "description": "Series names (from the header's series, or contacts.count / contacts.object / contacts.fn); \"terms.*\" takes every series with that prefix. Missing series are skipped; a panel with none hides."
+    },
+    "scale": {
+     "type": "string",
+     "enum": [
+      "linear",
+      "log",
+      "symlog"
+     ],
+     "description": "Default \"linear\". symlog: logarithmic on both sides of zero, linear within linthresh."
+    },
+    "linthresh": {
+     "type": "number"
+    },
+    "y": {
+     "type": "object",
+     "properties": {
+      "min": {
+       "type": "number"
+      },
+      "max": {
+       "type": "number"
+      }
+     },
+     "description": "Fixed y range; default from the data."
+    },
+    "thresholds": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "y": {
+        "type": "number"
+       },
+       "label": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "y"
+      ]
+     },
+     "description": "Horizontal reference lines."
+    },
+    "marks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "series": {
+        "type": "string"
+       },
+       "mode": {
+        "type": "string",
+        "enum": [
+         "ticks",
+         "span"
+        ]
+       },
+       "color": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "series",
+       "mode"
+      ]
+     },
+     "description": "Marks from a series: \"ticks\" where it increases (goals reached), \"span\" where it is above zero (success)."
+    },
+    "height": {
+     "type": "number",
+     "description": "Pixels; default 130."
+    },
+    "legendValues": {
+     "type": "boolean",
+     "description": "Show each series' value at the frame in the legend; default true."
+    },
+    "window": {
+     "anyOf": [
+      {
+       "type": "string",
+       "const": "all"
+      },
+      {
+       "type": "object",
+       "properties": {
+        "series": {
+         "type": "string"
+        },
+        "above": {
+         "type": "number"
+        },
+        "pad": {
+         "type": "number"
+        }
+       },
+       "required": [
+        "series"
+       ]
+      }
+     ],
+     "description": "The time span shown: \"all\" (default), or the frames where `series` is above `above` (default 0), widened by `pad` seconds on both sides, e.g. 1.5 s around the contacts."
+    }
+   },
+   "required": [
+    "kind",
+    "series"
+   ],
+   "description": "A plot under the 3D view. Click or drag on it to seek."
+  },
+  "SeriesSpec": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "color": {
+     "type": "string"
+    },
+    "width": {
+     "type": "number"
+    },
+    "dash": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Line dash pattern in pixels, e.g. [6, 3]."
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/FilterSpec",
+ "definitions": {
+  "FilterSpec": {
+   "anyOf": [
+    {
+     "$ref": "#/definitions/ChoiceFilterSpec"
+    },
+    {
+     "$ref": "#/definitions/RangeFilterSpec"
+    },
+    {
+     "$ref": "#/definitions/BoolFilterSpec"
+    }
+   ],
+   "description": "Built-in filters described as data (an embed can also pass Filter objects, see filters.ts)."
+  },
+  "ChoiceFilterSpec": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "const": "choice"
+    },
+    "field": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "labels": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Text per value (default: the value with a capital letter)."
+    },
+    "order": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "The values in this order; others after them. Values listed here show even with no episodes (disabled)."
+    },
+    "multiple": {
+     "type": "boolean",
+     "description": "Several values at once (OR); default true. With false one value is always chosen (exclusive)."
+    },
+    "all": {
+     "type": "boolean",
+     "description": "An \"All\" button that clears the filter; default true when multiple."
+    },
+    "default": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     ],
+     "description": "The value(s) chosen at the start."
+    }
+   },
+   "required": [
+    "kind",
+    "field"
+   ],
+   "description": "One button per value of a field, with counts."
+  },
+  "RangeFilterSpec": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "const": "range"
+    },
+    "field": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "min": {
+     "type": "number",
+     "description": "Default: the smallest and largest value in the recording."
+    },
+    "max": {
+     "type": "number"
+    },
+    "step": {
+     "type": "number"
+    },
+    "unit": {
+     "type": "string",
+     "description": "Unit after the values."
+    }
+   },
+   "required": [
+    "kind",
+    "field"
+   ],
+   "description": "A two-thumb slider over a numeric field."
+  },
+  "BoolFilterSpec": {
+   "type": "object",
+   "properties": {
+    "kind": {
+     "type": "string",
+     "const": "bool"
+    },
+    "field": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "trueLabel": {
+     "type": "string"
+    },
+    "falseLabel": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "kind",
+    "field"
+   ],
+   "description": "Yes / no / either over a boolean field."
+  }
+ }
+}

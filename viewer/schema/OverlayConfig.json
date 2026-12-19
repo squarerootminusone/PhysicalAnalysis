@@ -1,0 +1,43 @@
+{
+ "$schema": "http://json-schema.org/draft-07/schema#",
+ "$ref": "#/definitions/OverlayConfig",
+ "definitions": {
+  "OverlayConfig": {
+   "type": "object",
+   "properties": {
+    "contacts": {
+     "type": "boolean"
+    },
+    "forces": {
+     "type": "boolean",
+     "description": "Force arrows: the whole contact force (orange) and its normal part (blue)."
+    },
+    "objectOnly": {
+     "type": "boolean"
+    },
+    "goal": {
+     "type": "boolean"
+    },
+    "keypoints": {
+     "type": "boolean"
+    },
+    "forceScale": {
+     "type": "number",
+     "description": "Arrow length per newton, metres; default 0.001 (0.01 for PhysX contacts)."
+    },
+    "forceScales": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Choices offered for forceScale."
+    },
+    "maxArrow": {
+     "type": "number",
+     "description": "Longest arrow, metres; default 0.25."
+    }
+   },
+   "description": "Overlay settings of the 3D views."
+  }
+ }
+}
