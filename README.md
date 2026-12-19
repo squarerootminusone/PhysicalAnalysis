@@ -6,31 +6,27 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
 
 - **Clip grid:** the filtered episodes replaying in sync, each with a live readout and a caption you write per embed.
 
-  ![Clip grid](docs/images/grid.webp)
+  ![Clip grid](docs/images/grid.svg)
 
-- **Inspector:** the clicked clip in a larger view, with contact points, force arrows, the goal, a readout and a scrubber.
+- **Inspector:** the clicked clip in a larger view, with a readout, a scrubber and play controls.
 
-  ![Inspector](docs/images/inspector.webp)
+  ![Inspector](docs/images/inspector.svg)
 
-- **Overlay switches:** turn contacts, forces, the goal and keypoints on or off, and set the force arrows' scale.
+- **Contacts, forces and goals:** red contact points, a force arrow per contact, the goal pose as a green ghost, and the keypoints it is measured by.
 
-  ![Overlay switches](docs/images/toggles.webp)
+  ![Contacts, forces and the goal, close up](docs/images/contacts.svg)
 
 - **Plots:** any per-frame series against time, with thresholds, goal ticks and a cursor at the current frame.
 
-  ![Keypoint distance](docs/images/plot0.webp)
-  ![Reward terms on a symlog scale](docs/images/plot1.webp)
-  ![Normal force on the object](docs/images/plot2.webp)
+  ![Plots](docs/images/plots.svg)
 
 - **Object view (optional):** the object held still, with each finger's force painted on its surface and the touching pads labelled.
 
-  ![Object view](docs/images/objview.webp)
+  ![Object view](docs/images/objview.svg)
 
 - **Keys:** every control has a key, and `?` lists them.
 
-  ![Keys](docs/images/help.webp)
-
-<sub>From the Play2Perfect benchmark page (a robot hand moving tools to goal poses) and the tactile grasp page.</sub>
+<sub>In the dark theme (`theme: "dark"`), from the Play2Perfect benchmark page (a robot hand moving tools to goal poses) and the tactile grasp page.</sub>
 
 ## Use
 
