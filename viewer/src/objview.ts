@@ -6,6 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Episode } from "./format/episode.ts";
 import type { SceneTemplate } from "./format/scene.ts";
 import type { ContactGroup, GroupContact, ObjectViewConfig, SceneExtras } from "./schema.ts";
+import { isDark, stageColor } from "./util.ts";
 
 const PALETTE = ["#ee7fac", "#6a4ce2", "#00b894", "#257de0", "#f47230", "#b0413e", "#8a6d3b", "#c99700", "#0b7285", "#d6336c"];
 /** Contacts painted at once (the strongest of the frame). */
@@ -136,7 +137,7 @@ export class ObjectView {
     this.labelHost = stage;
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.s3.background = new THREE.Color(0xd9dfe6);
+    this.s3.background = new THREE.Color(stageColor(stage));
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.001, 20);
     this.camera.up.set(0, 0, 1);
     this.controls = new OrbitControls(this.camera, this.canvas);
@@ -148,7 +149,7 @@ export class ObjectView {
     head.position.set(0.3, 0.5, 1);
     this.camera.add(head);
     this.s3.add(sun, this.camera, this.objRoot, this.padRoot);
-    this.xPts = new THREE.Points(this.xGeo, new THREE.PointsMaterial({ color: 0x111111, size: 9, sizeAttenuation: false, depthTest: false, transparent: true, opacity: 0.8 }));
+    this.xPts = new THREE.Points(this.xGeo, new THREE.PointsMaterial({ color: isDark(stage) ? 0xf2f2f2 : 0x111111, size: 9, sizeAttenuation: false, depthTest: false, transparent: true, opacity: 0.8 }));
     this.xPts.frustumCulled = false; this.xPts.renderOrder = 4;
     this.s3.add(this.xPts);
     this.ro = new ResizeObserver(() => this.resize());

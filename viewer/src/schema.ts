@@ -403,6 +403,8 @@ export interface InspectorConfig {
 export interface ClipsConfig {
   /** URL of index.json, or the index itself. */
   index: string | ClipIndex;
+  /** Colours: "light" (default), "dark", or "auto" to follow the reader's system setting when the viewer mounts. */
+  theme?: "light" | "dark" | "auto";
   /** Base URL of the files the index names; default the index's folder. */
   base?: string;
   /** Recording id to open first; default the first. */

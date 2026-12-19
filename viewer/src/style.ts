@@ -1,8 +1,11 @@
-// The viewer's CSS, added once per page. Light only; text inherits the page's font. Theme with the --pa-* variables
+// The viewer's CSS, added once per page. Light, or dark with data-theme="dark" on .pa; text inherits the page's font. Theme with the --pa-* variables
 // on .pa (or on the page: the defaults fall back to the page's --ink, --mute, --rule, --card, --c1).
 export const CSS = `
 .pa{--pa-ink:var(--ink,#333);--pa-mute:var(--mute,#6b6b6b);--pa-rule:var(--rule,#d8d8d8);--pa-card:var(--card,#fff);
-  --pa-accent:var(--c1,#1f6feb);--pa-ok:#1a7f37;--pa-bad:#c2410c;color:var(--pa-ink);font-size:14px;line-height:1.4;position:relative}
+  --pa-accent:var(--c1,#1f6feb);--pa-ok:#1a7f37;--pa-bad:#c2410c;--pa-stage:#d9dfe6;--pa-hud:#ffffffd9;--pa-hud-ink:#222;
+  color:var(--pa-ink);font-size:14px;line-height:1.4;position:relative}
+.pa[data-theme=dark]{--pa-ink:#e8eaed;--pa-mute:#9aa0a6;--pa-rule:#3a4048;--pa-card:#17191d;--pa-accent:#4493f8;--pa-ok:#3fb950;
+  --pa-bad:#f0883e;--pa-stage:#1d2127;--pa-hud:#0c0e11d9;--pa-hud-ink:#e8eaed;color-scheme:dark}
 .pa *{box-sizing:border-box}
 .pa button,.pa select{font:inherit;color:inherit}
 .pa .pa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -18,7 +21,7 @@ export const CSS = `
 .pa-chips button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--pa-rule);background:var(--pa-card);border-radius:999px;
   padding:2px 10px;min-height:28px;cursor:pointer}
 .pa-chips button small{font-variant-numeric:tabular-nums;color:var(--pa-mute);min-width:2ch;text-align:right}
-.pa-chips button[data-state=on]{background:var(--pa-ink);border-color:var(--pa-ink);color:#fff}.pa-chips button[data-state=on] small{color:#fffc}
+.pa-chips button[data-state=on]{background:var(--pa-ink);border-color:var(--pa-ink);color:var(--pa-card)}.pa-chips button[data-state=on] small{color:var(--pa-card);opacity:.8}
 .pa-chips button:disabled{opacity:.42;cursor:default}
 .pa-range{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .pa-rctl{position:relative;width:200px;height:22px;display:flex;align-items:center}
@@ -34,9 +37,9 @@ export const CSS = `
 @media (max-width:760px){.pa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pa-tile{border:2px solid transparent;border-radius:8px;padding:2px;cursor:pointer}.pa-tile[aria-selected=true]{border-color:var(--pa-accent)}
 .pa-tile[hidden]{display:none}
-.pa-stage{position:relative;border-radius:6px;overflow:hidden;background:#d9dfe6}
+.pa-stage{position:relative;border-radius:6px;overflow:hidden;background:var(--pa-stage)}
 .pa-gl{display:block;width:100%;touch-action:none;cursor:grab}
-.pa-thud,.pa-hud{position:absolute;left:6px;top:6px;font-size:12px;line-height:1.4;color:#222;background:#ffffffd6;border-radius:5px;padding:2px 7px;pointer-events:none;font-variant-numeric:tabular-nums}
+.pa-thud,.pa-hud{position:absolute;left:6px;top:6px;font-size:12px;line-height:1.4;color:var(--pa-hud-ink);background:var(--pa-hud);border-radius:5px;padding:2px 7px;pointer-events:none;font-variant-numeric:tabular-nums}
 .pa-hud{font-size:13px;padding:5px 9px;max-width:calc(100% - 16px)}
 .pa-cap{font-size:13px;line-height:1.35;margin-top:3px;min-height:2.7em}
 .pa-tag.ok{color:var(--pa-ok);font-weight:600}.pa-tag.bad{color:var(--pa-bad);font-weight:600}
@@ -66,11 +69,11 @@ export const CSS = `
 .pa-err{color:var(--pa-bad)}
 .pa-views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media (max-width:820px){.pa-views{grid-template-columns:minmax(0,1fr)}}
-.pa-vt{position:absolute;right:8px;top:6px;font-weight:600;font-size:13px;color:#333;background:#ffffffd1;border-radius:5px;padding:3px 8px;pointer-events:none}
+.pa-vt{position:absolute;right:8px;top:6px;font-weight:600;font-size:13px;color:var(--pa-hud-ink);background:var(--pa-hud);border-radius:5px;padding:3px 8px;pointer-events:none}
 .pa-ohud{max-width:calc(100% - 130px)}.pa-ohud[hidden]{display:none}
-.pa-cbar{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;background:#ffffffd9;border-radius:5px;padding:3px 7px;pointer-events:none}
+.pa-cbar{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--pa-hud-ink);background:var(--pa-hud);border-radius:5px;padding:3px 7px;pointer-events:none}
 .pa-cbar i{display:block;width:90px;height:9px;border-radius:2px;background:linear-gradient(90deg,#fff5b4,#fec44f,#f46d43,#d73027,#800026)}
-.pa-label{position:absolute;transform:translate(8px,-50%);font-size:12px;line-height:1.2;background:#ffffffe0;border-left:3px solid;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;color:#222}
+.pa-label{position:absolute;transform:translate(8px,-50%);font-size:12px;line-height:1.2;background:var(--pa-hud);border-left:3px solid;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;color:var(--pa-hud-ink)}
 @media (prefers-reduced-motion:reduce){.pa-pbar{transition:none}.pa-flash.go{animation:none}}
 `;
 

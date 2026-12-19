@@ -8,6 +8,7 @@ import { frameStats } from "./format/episode.ts";
 import { bodyNodes, parseGlb, type SceneTemplate } from "./format/scene.ts";
 import type { ObjectShaderHook } from "./objview.ts";
 import type { CameraConfig, FrameStats, OverlayConfig } from "./schema.ts";
+import { isDark, stageColor } from "./util.ts";
 
 /** Options of a large view: height over width and its largest height, the object materials' shader hook. */
 export interface ViewOptions { aspect?: number; maxHeight?: number; hook?: ObjectShaderHook | null; camera?: CameraConfig; ground?: boolean }
@@ -83,7 +84,7 @@ export class View {
       this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true });
       this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     }
-    this.s3.background = new THREE.Color(0xd9dfe6);
+    this.s3.background = new THREE.Color(stageColor(stage));
     this.camera = new THREE.PerspectiveCamera(small ? 38 : 40, 1, 0.01, 50);
     this.camera.up.set(0, 0, 1);
     this.controls = new OrbitControls(this.camera, this.canvas);
@@ -95,7 +96,7 @@ export class View {
     sun.position.set(0.6, -0.8, 1.5);
     this.s3.add(sun, this.world, this.over);
     if (opts.ground) {
-      const g = new THREE.GridHelper(1.2, 24, 0xb8bec6, 0xc8ced5);
+      const dk = isDark(stage), g = new THREE.GridHelper(1.2, 24, dk ? 0x4a525c : 0xb8bec6, dk ? 0x353b43 : 0xc8ced5);
       g.rotation.x = Math.PI / 2;
       this.s3.add(g);
     }

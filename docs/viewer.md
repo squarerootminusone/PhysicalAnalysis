@@ -10,6 +10,7 @@ required. A fuller example:
 ```ts
 mount(el, {
   index: "clips/index.json",
+  theme: "dark",                                     // "light" (default), "dark" or "auto"
   recording: "h10_def",                              // first tab
   recordings: ["h10_def", "is_type"],                // tabs offered
   tag: "{tag}",                                      // coloured by ep.ok

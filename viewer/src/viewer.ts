@@ -94,6 +94,8 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
   const bindings = bindingsOf(cfg.keys);
   const uid = Math.random().toString(36).slice(2, 8);
   root.classList.add("pa");
+  const dark = cfg.theme === "dark" || (cfg.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  if (dark) root.dataset.theme = "dark";
   root.innerHTML = `
     <div class="pa-tabs"><div class="pa-tablist"></div></div>
     <div class="pa-content">
