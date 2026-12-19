@@ -2,7 +2,7 @@
 // reference lines, marks (goal ticks, success spans), a legend with the values at the frame, and a cursor. A click
 // or drag seeks.
 import type { Episode } from "./format/episode.ts";
-import type { SeriesSpec, TimeSeriesPanel } from "./schema.ts";
+import type { SeriesInfo, SeriesSpec, TimeSeriesPanel } from "./schema.ts";
 
 const PALETTE = ["#1f6feb", "#e8590c", "#1a7f37", "#8b5cf6", "#c99700", "#d6336c", "#0b7285", "#8a8f98", "#5c940d", "#862e9c"];
 const KNOWN: Record<string, string> = {
@@ -11,7 +11,17 @@ const KNOWN: Record<string, string> = {
 };
 const X0 = 44, PADR = 8;
 
-interface Line { name: string; label: string; color: string; width: number; dash: number[]; data: Float32Array }
+interface Line { name: string; label: string; color: string; width: number; dash: number[]; data: Float32Array; tex?: string; help?: string }
+
+declare global { interface Window { katex?: { renderToString(tex: string, opts?: Record<string, unknown>): string } } }
+
+let tipEl: HTMLDivElement | null = null;
+/** The one tooltip of all panels: the series' formula (KaTeX when the page has it) and its help. */
+function tip(): HTMLDivElement {
+  if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "pa-stip"; tipEl.hidden = true; document.body.appendChild(tipEl); }
+  return tipEl;
+}
+const escHTML = (t: string) => t.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** The default panels for an episode: distance to the goal, and the reward with its terms, where it has them. */
 export function defaultPanels(ep: Episode): TimeSeriesPanel[] {
@@ -30,17 +40,37 @@ export class Panel {
   readonly canvas: HTMLCanvasElement;
   private lines: Line[] = [];
 
-  constructor(host: HTMLElement, readonly spec: TimeSeriesPanel, private readonly seek: (frame: number) => void) {
+  /** The legend entries drawn last: canvas pixels and the line, for the tooltip. */
+  private boxes: { x0: number; x1: number; y0: number; y1: number; line: Line }[] = [];
+
+  constructor(host: HTMLElement, readonly spec: TimeSeriesPanel, private readonly seek: (frame: number) => void,
+              private readonly info: (name: string) => SeriesInfo | undefined = () => undefined) {
     this.canvas = document.createElement("canvas");
     this.canvas.className = "pa-plot";
     this.canvas.setAttribute("role", "img");
     host.appendChild(this.canvas);
+    this.canvas.addEventListener("pointermove", e => this.hover(e));
+    this.canvas.addEventListener("pointerleave", () => { tip().hidden = true; this.canvas.style.cursor = ""; });
     this.canvas.addEventListener("pointerdown", e0 => {
       const go = (e: PointerEvent) => { const f = this.frameAt(e.clientX); if (f != null) this.seek(f); };
       go(e0);
       const up = () => { removeEventListener("pointermove", go); removeEventListener("pointerup", up); };
       addEventListener("pointermove", go); addEventListener("pointerup", up);
     });
+  }
+
+  private hover(e: PointerEvent): void {
+    const r = this.canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, t = tip();
+    const b = this.boxes.find(b => px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1 && (b.line.tex || b.line.help));
+    this.canvas.style.cursor = b ? "help" : "";
+    if (!b) { t.hidden = true; return; }
+    const l = b.line, k = window.katex;
+    const f = l.tex ? (k ? k.renderToString(l.tex, { throwOnError: false, displayMode: true }) : `<code>${escHTML(l.tex)}</code>`) : "";
+    t.innerHTML = `<b>${escHTML(l.label)}</b>${f ? `<div class="pa-stex">${f}</div>` : ""}${l.help ? `<p>${escHTML(l.help)}</p>` : ""}`;
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight;
+    t.style.left = Math.max(8, Math.min(e.clientX + 14, innerWidth - w - 8)) + "px";
+    t.style.top = (e.clientY + 16 + h > innerHeight - 8 ? e.clientY - 12 - h : e.clientY + 16) + "px";
   }
 
   private ep: Episode | null = null;
@@ -83,9 +113,12 @@ export class Panel {
       } else specs.push(sp);
     }
     let k = 0;
-    this.lines = specs.filter(s => ep.series.get(s.name)?.some(v => !Number.isNaN(v))).map((s, i) => ({
+    const merged = specs.map(s => ({ ...this.info(s.name), ...s }));   // the panel's own settings over the recording's
+    const shown = merged.filter(s => !s.hide && ep.series.get(s.name)?.some(v => !Number.isNaN(v)));
+    this.lines = shown.map((s, i) => ({
       name: s.name, label: s.label ?? s.name.replace(/^terms\./, ""), width: s.width ?? (i === 0 ? 2 : 1.3), dash: s.dash ?? [],
-      color: s.color ?? KNOWN[s.name] ?? (i === 0 && specs.length > 1 ? "currentColor" : PALETTE[k++ % PALETTE.length]!), data: ep.series.get(s.name)!,
+      color: s.color ?? KNOWN[s.name] ?? (i === 0 && shown.length > 1 ? "currentColor" : PALETTE[k++ % PALETTE.length]!), data: ep.series.get(s.name)!,
+      tex: s.tex, help: s.help,
     }));
     [this.i0, this.i1] = this.windowOf(ep);
     this.canvas.hidden = !this.lines.length;
@@ -108,9 +141,11 @@ export class Panel {
     let lx = X0 + 4, ly = 14;
     if (sp.title) { g.fillStyle = ink; g.globalAlpha = 0.75; g.fillText(sp.title, lx, ly); g.globalAlpha = 1; lx += g.measureText(sp.title).width + 16; }
     const showVals = sp.legendValues ?? true;
+    this.boxes = [];
     if (this.lines.length > 1 || showVals) for (const l of this.lines) {
       const v = l.data[frame], txt = showVals ? `${l.label} ${v == null || Number.isNaN(v) ? "–" : (+v).toFixed(3)}` : l.label, w = g.measureText(txt).width;
       if (lx + 16 + w > W - PADR) { lx = X0 + 4; ly += 16; }
+      this.boxes.push({ x0: lx - 2, x1: lx + 18 + w, y0: ly - 13, y1: ly + 4, line: l });
       g.strokeStyle = l.color === "currentColor" ? ink : l.color; g.lineWidth = 2.5; g.setLineDash(l.dash);
       g.beginPath(); g.moveTo(lx, ly - 4); g.lineTo(lx + 12, ly - 4); g.stroke(); g.setLineDash([]);
       g.fillStyle = ink; g.fillText(txt, lx + 16, ly); lx += w + 30;

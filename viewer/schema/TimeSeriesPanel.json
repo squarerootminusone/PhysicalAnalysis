@@ -156,6 +156,18 @@
       "type": "number"
      },
      "description": "Line dash pattern in pixels, e.g. [6, 3]."
+    },
+    "hide": {
+     "type": "boolean",
+     "description": "Leave the series out of every panel (e.g. a reward term whose weight is zero in this run)."
+    },
+    "tex": {
+     "type": "string",
+     "description": "The series' formula in LaTeX, shown when the pointer is on its legend entry (rendered with KaTeX when the page loads it as window.katex, else shown as source)."
+    },
+    "help": {
+     "type": "string",
+     "description": "What the series is or does, in plain text, shown under the formula."
     }
    },
    "required": [

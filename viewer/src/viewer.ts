@@ -190,6 +190,8 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
   const listeners = { frame: new Set<(e: FrameEvent) => void>(), inspect: new Set<(e: FrameEvent) => void>() };
   let overlayNames: string[] = [];
   const panels: Panel[] = [];
+  /** A series' settings: the embed's, then the shown recording's over them. */
+  const seriesInfo = (n: string) => ({ ...cfg.series?.[n], ...rec?.series?.[n] });
   const panelHost = $(".pa-panels");
   let panelsFor: Episode | null = null;
   const seekTo = (f: number) => {
@@ -322,7 +324,7 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
       if (fsel) fsel.disabled = pa && !ep.applied;
       if (panelsFor !== ep && panelHost) {
         panelHost.innerHTML = ""; panels.length = 0;
-        for (const spec of inspCfg?.panels ?? defaultPanels(ep)) { const p = new Panel(panelHost, spec, seekTo); p.setEpisode(ep); panels.push(p); }
+        for (const spec of inspCfg?.panels ?? defaultPanels(ep)) { const p = new Panel(panelHost, spec, seekTo, seriesInfo); p.setEpisode(ep); panels.push(p); }
         panelsFor = ep;
       }
       const ctx = ctxOf(entry, ep, 0);
