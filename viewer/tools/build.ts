@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { build } from "esbuild";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-const banner = { js: `/* physical-analysis ${pkg.version} | Apache-2.0 | github.com/squarerootminusone/physical-analysis | three.js (MIT), Zag (MIT), @mcap/core (MIT), fzstd (MIT) */` };
+const banner = { js: `/* physical-analysis ${pkg.version} | Apache-2.0 | github.com/squarerootminusone/Physical-Analysis | three.js (MIT), Zag (MIT), @mcap/core (MIT), fzstd (MIT) */` };
 const common = { entryPoints: ["src/index.ts"], bundle: true, minify: true, sourcemap: true, target: "es2022", banner, legalComments: "none" as const };
 await build({ ...common, format: "iife", globalName: "PhysicalAnalysis", outfile: "dist/physical-analysis.js" });
 await build({ ...common, format: "esm", outfile: "dist/physical-analysis.mjs", external: ["three", "three/*"] });
