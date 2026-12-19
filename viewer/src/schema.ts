@@ -397,8 +397,6 @@ export interface InspectorConfig {
   loop?: boolean;
   /** Plots under the view; default: the error and reward panels when the episode has those series. */
   panels?: TimeSeriesPanel[];
-  /** Show the key list line under the view; default true. */
-  keyHint?: boolean;
 }
 
 /** Everything an embed can set. Only `index` is required. */

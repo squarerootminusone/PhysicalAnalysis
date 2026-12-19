@@ -6,7 +6,7 @@ import { defaultFilters, filterFrom, type Filter, type FilterHost } from "./filt
 import { addContactSeries, bytesLoaded, duration, frameAt, loadEpisode, posedWith, type Episode } from "./format/episode.ts";
 import { ObjectView } from "./objview.ts";
 import { loadScene, type SceneTemplate } from "./format/scene.ts";
-import { bindingsOf, helpDialog, keyHint, register } from "./keys.ts";
+import { bindingsOf, helpDialog, register } from "./keys.ts";
 import { defaultPanels, Panel } from "./panels.ts";
 import type { ClipIndex, ClipsConfig, EpisodeEntry, GroupContact, KeyAction, Recording, Template, TemplateContext, ToggleName } from "./schema.ts";
 import { addStyle } from "./style.ts";
@@ -127,7 +127,6 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
         ${objCfg ? `<div class="pa-stage pa-objv"><div class="pa-hud pa-ohud"></div><div class="pa-vt">${esc(objCfg.title ?? "Object, fixed")}</div>
           ${objCfg.colorbar === false ? "" : `<div class="pa-cbar">force density 0 <i></i> <span>–</span></div>`}</div>` : ""}
         </div>
-        ${inspCfg.keyHint === false || cfg.keys === false ? "" : `<p class="pa-keys">${keyHint(bindings)}</p>`}
         ${togList.length ? `<div class="pa-tog">${togList.map(k => TOGGLE_HTML[k]).join("")}</div>` : ""}
         <div class="pa-panels"></div>
       </div>` : ""}

@@ -90,9 +90,3 @@ export function helpDialog(host: HTMLElement, bindings: Map<string, KeyAction>):
   return d;
 }
 
-/** One line of the main keys under the inspector. */
-export function keyHint(bindings: Map<string, KeyAction>): string {
-  const first = (a: KeyAction) => { for (const [k, x] of bindings) if (x === a) return show(k); return null; };
-  const parts: [KeyAction, string][] = [["play", "play"], ["frameNext", "frame"], ["secondNext", "second"], ["nextEpisode", "next clip"], ["fullscreen", "full screen"], ["help", "all keys"]];
-  return parts.map(([a, t]) => { const k = first(a); return k ? `<kbd>${esc(k)}</kbd> ${t}` : ""; }).filter(Boolean).join(" · ");
-}

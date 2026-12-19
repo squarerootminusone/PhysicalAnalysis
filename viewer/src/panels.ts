@@ -174,7 +174,8 @@ export class Panel {
     for (let t = Math.ceil(ta / step) * step; t <= tb + 1e-9; t += step) {
       const px = xt(t);
       g.globalAlpha = 0.12; g.beginPath(); g.moveTo(px, bot); g.lineTo(px, bot + 3); g.stroke();
-      g.globalAlpha = 0.75; g.fillText(String(+t.toFixed(1)), px, H - 4);
+      const lab = String(+t.toFixed(1));
+      if (px + g.measureText(lab).width / 2 < W - g.measureText("s").width - 6) { g.globalAlpha = 0.75; g.fillText(lab, px, H - 4); }
     }
     g.textAlign = "right"; g.fillText("s", W - 1, H - 4); g.textAlign = "left";
     g.globalAlpha = 1;

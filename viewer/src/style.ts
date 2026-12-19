@@ -54,7 +54,7 @@ export const CSS = `
   display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none}
 .pa-flash.go{animation:ncf .5s ease-out}@keyframes ncf{from{opacity:1;transform:scale(.8)}to{opacity:0;transform:scale(1.3)}}
 .pa-big:fullscreen{border-radius:0;background:#000}
-.pa-keys{font-size:12px;color:var(--pa-mute);margin:.3rem 0 .4rem}
+
 .pa kbd{font:11px ui-monospace,monospace;border:1px solid var(--pa-rule);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--pa-card)}
 .pa-tog{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0 0 .4rem;color:var(--pa-mute)}
 .pa-tog label{display:inline-flex;gap:5px;align-items:center}
