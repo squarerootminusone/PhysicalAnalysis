@@ -4,18 +4,6 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
 
 ## Components
 
-- **Recording tabs:** one tab per recording in the clip folder, such as one per policy.
-
-  ![Recording tabs](docs/images/tabs.webp)
-
-- **Filters:** buttons over the episodes' fields, with the count each choice would leave; range sliders, yes/no switches and your own filters also fit here.
-
-  ![Filters](docs/images/filters.webp)
-
-- **Grid controls:** play, restart and speed for all clips at once, the clip count, and `?` for the keys.
-
-  ![Grid controls](docs/images/bar.webp)
-
 - **Clip grid:** the filtered episodes replaying in sync, each with a live readout and a caption you write per embed.
 
   ![Clip grid](docs/images/grid.webp)
