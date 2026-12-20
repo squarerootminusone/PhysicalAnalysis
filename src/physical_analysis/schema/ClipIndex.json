@@ -54,6 +54,13 @@
      "type": "string",
      "description": "The scene .glb, relative to index.json."
     },
+    "series": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/definitions/SeriesInfo"
+     },
+     "description": "Per series name: label, colour, hide, formula and help for this recording's episodes (over ClipsConfig.series)."
+    },
     "episodes": {
      "type": "array",
      "items": {
@@ -95,6 +102,40 @@
     "texts"
    ],
    "description": "Descriptions that depend on the value an exclusive ChoiceFilter has chosen for one field."
+  },
+  "SeriesInfo": {
+   "type": "object",
+   "properties": {
+    "label": {
+     "type": "string"
+    },
+    "color": {
+     "type": "string"
+    },
+    "width": {
+     "type": "number"
+    },
+    "dash": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "Line dash pattern in pixels, e.g. [6, 3]."
+    },
+    "hide": {
+     "type": "boolean",
+     "description": "Leave the series out of every panel (e.g. a reward term whose weight is zero in this run)."
+    },
+    "tex": {
+     "type": "string",
+     "description": "The series' formula in LaTeX, shown when the pointer is on its legend entry (rendered with KaTeX when the page loads it as window.katex, else shown as source)."
+    },
+    "help": {
+     "type": "string",
+     "description": "What the series is or does, in plain text, shown under the formula."
+    }
+   },
+   "description": "Settings of a series wherever it is drawn: SeriesSpec without the name."
   },
   "EpisodeEntry": {
    "type": "object",

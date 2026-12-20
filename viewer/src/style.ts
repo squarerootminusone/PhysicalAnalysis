@@ -1,6 +1,10 @@
 // The viewer's CSS, added once per page. Light, or dark with data-theme="dark" on .pa; text inherits the page's font. Theme with the --pa-* variables
 // on .pa (or on the page: the defaults fall back to the page's --ink, --mute, --rule, --card, --c1).
 export const CSS = `
+.pa-stip{position:fixed;z-index:50;max-width:min(30rem,calc(100vw - 16px));background:var(--pa-card,#fff);color:var(--pa-ink,#222);
+  border:1px solid var(--pa-rule,#ddd);border-radius:8px;padding:8px 11px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.12);pointer-events:none}
+.pa-stip p{margin:.3rem 0 0}.pa-stex{overflow-x:auto;margin:.2rem 0}.pa-stex .katex-display{margin:.3rem 0}
+
 .pa{--pa-ink:var(--ink,#333);--pa-mute:var(--mute,#6b6b6b);--pa-rule:var(--rule,#d8d8d8);--pa-card:var(--card,#fff);
   --pa-accent:var(--c1,#1f6feb);--pa-ok:#1a7f37;--pa-bad:#c2410c;--pa-stage:#d9dfe6;--pa-hud:#ffffffd9;--pa-hud-ink:#222;
   color:var(--pa-ink);font-size:14px;line-height:1.4;position:relative}

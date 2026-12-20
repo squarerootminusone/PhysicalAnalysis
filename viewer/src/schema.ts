@@ -31,6 +31,8 @@ export interface Recording {
   descBy?: DescBy;
   /** The scene .glb, relative to index.json. */
   scene: string;
+  /** Per series name: label, colour, hide, formula and help for this recording's episodes (over ClipsConfig.series). */
+  series?: Record<string, SeriesInfo>;
   episodes: EpisodeEntry[];
 }
 
@@ -273,7 +275,17 @@ export interface SeriesSpec {
   width?: number;
   /** Line dash pattern in pixels, e.g. [6, 3]. */
   dash?: number[];
+  /** Leave the series out of every panel (e.g. a reward term whose weight is zero in this run). */
+  hide?: boolean;
+  /** The series' formula in LaTeX, shown when the pointer is on its legend entry (rendered with KaTeX when the page
+   *  loads it as window.katex, else shown as source). */
+  tex?: string;
+  /** What the series is or does, in plain text, shown under the formula. */
+  help?: string;
 }
+
+/** Settings of a series wherever it is drawn: SeriesSpec without the name. */
+export type SeriesInfo = Omit<SeriesSpec, "name">;
 
 /** Overlay settings of the 3D views. */
 export interface OverlayConfig {
@@ -429,4 +441,6 @@ export interface ClipsConfig {
   keys?: Partial<Record<KeyAction, string[]>> | false;
   /** Called when the inspected episode changes. */
   onInspect?: (ep: EpisodeEntry, rec: Recording) => void;
+  /** Per series name, for every recording: label, colour, hide, formula and help (a recording's own series win). */
+  series?: Record<string, SeriesInfo>;
 }
