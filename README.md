@@ -6,7 +6,10 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
 
 - **Clip grid:** the filtered episodes replaying in sync, each with a live readout and a caption you write per embed.
 
-  ![Clip grid](docs/images/grid.svg)
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/grid.svg">
+    <img alt="Clip grid" src="docs/images/grid-light.svg">
+  </picture>
 
 - **Inspector:** the clicked clip in a larger view, with a readout, a scrubber and play controls.
 
