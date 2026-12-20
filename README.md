@@ -17,7 +17,10 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
 
 - **Contacts, forces and goals:** red contact points, a force arrow per contact, the goal pose as a green ghost, and the keypoints it is measured by.
 
-  ![Contacts, forces and the goal, close up](docs/images/contacts.svg)
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/contacts.svg">
+    <img alt="Contacts, forces and the goal, close up, with each marker labelled" src="docs/images/contacts-light.svg">
+  </picture>
 
 - **Plots:** any per-frame series against time, with thresholds, goal ticks and a cursor at the current frame.
 
