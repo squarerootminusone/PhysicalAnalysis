@@ -26,7 +26,7 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
 
 - **Keys:** every control has a key, and `?` lists them.
 
-<sub>In the dark theme (`theme: "dark"`), from the Play2Perfect benchmark page (a robot hand moving tools to goal poses) and the tactile grasp page.</sub>
+<sub>From the Play2Perfect benchmark page (a robot hand moving tools to goal poses) and the tactile grasp page.</sub>
 
 ## Use
 
