@@ -12,7 +12,7 @@ clips/
   <recording>/<episode>.mcap one MCAP file per episode
 ```
 
-Install the writer's dependencies with `pip install "physical-analysis @ git+https://github.com/squarerootminusone/Physical-Analysis"` (mcap, zstandard, jsonschema).
+Install the writer's dependencies with `pip install "physical-analysis @ git+https://github.com/squarerootminusone/PhysicalAnalysis"` (mcap, zstandard, jsonschema).
 Importing `physical_analysis` needs neither MuJoCo nor JAX.
 
 ## Writing a folder

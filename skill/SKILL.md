@@ -5,7 +5,7 @@ description: Record simulated episodes (NablaEngine, MuJoCo, PhysX) as a clip fo
 
 # Physical Analysis
 
-The library lives in squarerootminusone/Physical-Analysis: the writer is `src/physical_analysis/`, the viewer `viewer/`,
+The library lives in squarerootminusone/PhysicalAnalysis: the writer is `src/physical_analysis/`, the viewer `viewer/`,
 the format `docs/format.md`, the types `viewer/src/schema.ts` (read it for every config field). Follow these steps
 in order.
 
