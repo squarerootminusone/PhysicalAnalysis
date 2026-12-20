@@ -7,7 +7,7 @@ export const DEFAULT_KEYS: Record<KeyAction, string[]> = {
   play: [" ", "k"], frameNext: ["ArrowRight", "."], framePrev: ["ArrowLeft", ","], secondNext: ["l", "Shift+ArrowRight"],
   secondPrev: ["j", "Shift+ArrowLeft"], start: ["Home", "0"], end: ["End"], faster: [">"], slower: ["<"], center: ["c"],
   fullscreen: ["f"], help: ["?"], gridPlay: ["g"], gridRestart: ["r"], nextEpisode: ["]", "n"], prevEpisode: ["[", "p"],
-  toggleContacts: ["x"], toggleForces: ["v"],
+  toggleContacts: ["x"], toggleForces: ["v"], copyId: ["i"],
 };
 
 export const KEY_TEXT: Record<KeyAction, string> = {
@@ -16,6 +16,7 @@ export const KEY_TEXT: Record<KeyAction, string> = {
   center: "center the view on the object", fullscreen: "full screen", help: "this list", gridPlay: "play or pause the grid",
   gridRestart: "restart the grid", nextEpisode: "inspect the next clip", prevEpisode: "inspect the previous clip",
   toggleContacts: "contact points on or off", toggleForces: "force arrows on or off",
+  copyId: "copy the clip's id (the focused tile's, else the inspected one), to hand it to an agent or the CLI",
 };
 
 export interface KeyTarget {

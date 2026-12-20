@@ -32,6 +32,7 @@ mount(el, {
     ],
   },
   keys: { play: [" "], nextEpisode: ["n"] },          // merged over the defaults; false turns keys off
+  clipId: "{ep.id}",                                   // what the copy-id buttons copy (default); false: no buttons
 });
 ```
 
@@ -41,6 +42,9 @@ Templates are strings with fields in braces (`{label}`, `{meta.tool}`, `{t|1}`, 
 
 Without `inspector.panels` the viewer shows the panels the episode has data for: distance to the goal (`kp_cm` or
 `pos_cm`, with goal ticks or the success span), the reward with its `terms.*`, and the normal force on the object.
+A wildcard such as `terms.*` leaves out a series that is zero the whole episode (a term whose weight is 0 in that
+run); a series named outright is drawn even then. `hide`, `tex` and `help` per series, from the embed's `series` or a
+recording's own, hide a series or explain it in a tooltip on its legend entry.
 Every scalar series of the episode can be plotted, and so can `contacts.count`, `contacts.object` and `contacts.fn`,
 which the viewer derives from the contacts.
 
@@ -114,6 +118,7 @@ So two viewers on one page never both react. `?` lists the keys.
 | G, R | play or pause the grid, restart it |
 | X, V | contact points, force arrows on or off |
 | C, F | center on the object, full screen |
+| I | copy the clip's id: the focused tile's, else the inspected one |
 
 The recording tabs are a tablist and the filters are toggle groups with roving focus (arrows move, Space chooses).
 The grid is a listbox: arrows move between clips, Enter inspects one. The views are labelled, plots have a text
@@ -121,6 +126,11 @@ label, a live region announces the inspected clip and play state, reduced motion
 control changes size when its numbers change.
 
 ## For scripts and agents
+
+Each tile and the inspector's title have a copy button (and `I` a key) that puts the clip's id on the clipboard
+without showing it on the page: by default the episode id, e.g. `nl10_noisy/ep2`, which
+`python -m physical_analysis inspect DIR nl10_noisy/ep2` and an agent reading `index.json` resolve to the episode.
+`clipId` (a template) changes what is copied, e.g. `"p2p-bench {ep.id} frame {frame}"`.
 
 `mount` returns a handle: `ready` (a promise), `setRecording(id)`, `inspect(k)`, `seek(frame)`, `play(on?)`,
 `episodes()` (those that pass the filters), `current()` (the inspected episode's data: poses, contacts, series),

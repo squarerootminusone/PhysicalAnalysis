@@ -248,7 +248,8 @@ export interface TimeSeriesPanel {
   kind: "timeseries";
   title?: string;
   /** Series names (from the header's series, or contacts.count / contacts.object / contacts.fn); "terms.*" takes
-   *  every series with that prefix. Missing series are skipped; a panel with none hides. */
+   *  every series with that prefix, except one that is zero the whole episode. Missing series are skipped; a panel
+   *  with none hides. */
   series: (string | SeriesSpec)[];
   /** Default "linear". symlog: logarithmic on both sides of zero, linear within linthresh. */
   scale?: "linear" | "log" | "symlog";
@@ -310,7 +311,7 @@ export type ToggleName = "contacts" | "forces" | "objectOnly" | "goal" | "keypoi
 export type KeyAction =
   | "play" | "frameNext" | "framePrev" | "secondNext" | "secondPrev" | "start" | "end" | "faster" | "slower"
   | "center" | "fullscreen" | "help" | "gridPlay" | "gridRestart" | "nextEpisode" | "prevEpisode"
-  | "toggleContacts" | "toggleForces";
+  | "toggleContacts" | "toggleForces" | "copyId";
 
 export interface GridConfig {
   /** Tiles at most; default 8. Episodes past it are counted, not shown. */
@@ -441,6 +442,10 @@ export interface ClipsConfig {
   keys?: Partial<Record<KeyAction, string[]>> | false;
   /** Called when the inspected episode changes. */
   onInspect?: (ep: EpisodeEntry, rec: Recording) => void;
+  /** What the copy-id buttons (on each tile and by the inspector's title) and the i key put on the clipboard, never on
+   *  the page: the clip's id for an agent or the CLI (python -m physical_analysis inspect DIR ID). A template over the
+   *  clip; default "{ep.id}", e.g. "nl10_noisy/ep2". false: no buttons. */
+  clipId?: Template | false;
   /** Per series name, for every recording: label, colour, hide, formula and help (a recording's own series win). */
   series?: Record<string, SeriesInfo>;
 }

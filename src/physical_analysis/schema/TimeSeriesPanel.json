@@ -24,7 +24,7 @@
        }
       ]
      },
-     "description": "Series names (from the header's series, or contacts.count / contacts.object / contacts.fn); \"terms.*\" takes every series with that prefix. Missing series are skipped; a panel with none hides."
+     "description": "Series names (from the header's series, or contacts.count / contacts.object / contacts.fn); \"terms.*\" takes every series with that prefix, except one that is zero the whole episode. Missing series are skipped; a panel with none hides."
     },
     "scale": {
      "type": "string",

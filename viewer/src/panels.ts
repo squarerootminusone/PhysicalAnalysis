@@ -69,7 +69,8 @@ export class Panel {
     const b = this.boxes.find(b => px >= b.x0 && px <= b.x1 && py >= b.y0 && py <= b.y1 && (b.line.tex || b.line.help));
     this.canvas.style.cursor = b ? "help" : "";
     if (!b) { t.hidden = true; return; }
-    const l = b.line, k = window.katex;
+    const l = b.line, k = window.katex, theme = this.canvas.closest<HTMLElement>(".pa")?.dataset.theme;
+    if (theme) t.parentElement!.dataset.theme = theme; else delete t.parentElement!.dataset.theme;
     const f = l.tex ? (k ? k.renderToString(l.tex, { throwOnError: false, displayMode: true }) : `<code>${escHTML(l.tex)}</code>`) : "";
     t.innerHTML = `<b>${escHTML(l.label)}</b>${f ? `<div class="pa-stex">${f}</div>` : ""}${l.help ? `<p>${escHTML(l.help)}</p>` : ""}`;
     t.hidden = false;
@@ -114,7 +115,9 @@ export class Panel {
       const sp = typeof s === "string" ? { name: s } : s;
       if (sp.name.endsWith("*")) {
         const pre = sp.name.slice(0, -1);
-        for (const n of ep.series.keys()) if (n.startsWith(pre)) specs.push({ name: n });
+        // a series a wildcard picks up is left out when it is zero (or missing) the whole episode, e.g. a reward term
+        // whose weight is 0 in this run; a series named outright is drawn even then
+        for (const [n, v] of ep.series) if (n.startsWith(pre) && v.some(x => x !== 0 && !Number.isNaN(x))) specs.push({ name: n });
       } else specs.push(sp);
     }
     let k = 0;

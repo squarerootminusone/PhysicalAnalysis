@@ -44,6 +44,7 @@ w.close(); idx.write()
 ```
 python -m physical_analysis validate OUT       # exit 1 with a PROBLEM line per issue and how to fix it
 python -m physical_analysis inspect OUT/run_id/ep0.mcap   # bytes per channel
+python -m physical_analysis inspect OUT run_id/ep0        # the same by episode id, with its label and meta
 ```
 
 Budget: about 150 kB per 20 s episode at 50 Hz in qpos mode with contacts, about 300 kB with body poses. If an
@@ -92,6 +93,11 @@ Render it before you hand it over: serve the folder on a free port (never a fixe
 with `--enable-unsafe-swiftshader --use-angle=swiftshader`, wait for `handle.ready`, screenshot it, then kill the
 server and Chrome by PID. The handle (`mount`'s return value) has `episodes()`, `inspect(k)`, `seek(f)` and
 `current()` for scripted checks.
+
+A user may hand you a clip id such as `nl10_noisy/ep2`: the viewer's copy button on each tile (and the `i` key) copies
+it, and it is not shown on the page. It is `episodes[].id` in the folder's `index.json` (`<recording>/<name>`), so
+`index.json` gives its file, label and meta, and `inspect DIR ID` prints the episode. On a claude.ai artifact, read the
+file with `read_file` at `clips/<id>.mcap.json` (or the path the index gives).
 
 ## Traps
 

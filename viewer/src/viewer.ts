@@ -15,6 +15,9 @@ import { clamp, esc, MB, resolve } from "./util.ts";
 
 /** Play and pause as thin SVG shapes: the text glyphs (❚❚) render heavy and differ between fonts. */
 const PLAY = `<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>`;
+/** Copy (two sheets) and copied (a tick), for the clip-id buttons. */
+const COPY = `<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.6V3.4A1.6 1.6 0 0 0 8.9 1.8H4.1A1.6 1.6 0 0 0 2.5 3.4v5.2a1.6 1.6 0 0 0 1.6 1.6h.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>`;
+const COPIED = `<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><path d="M3 8.6l3.1 3.1L13 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const PAUSE = `<svg viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true"><rect x="4" y="3" width="2.4" height="10" rx=".6" fill="currentColor"/><rect x="9.6" y="3" width="2.4" height="10" rx=".6" fill="currentColor"/></svg>`;
 import { episodeGeoms, overlayDefaults, View, type Overlays } from "./view.ts";
 
@@ -96,6 +99,10 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
   root.classList.add("pa");
   const dark = cfg.theme === "dark" || (cfg.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
   if (dark) root.dataset.theme = "dark";
+  // clip ids: copied, never shown (for handing a clip to an agent or the CLI); copyId() below
+  const clipIdT = cfg.clipId === false ? null : cfg.clipId ?? "{ep.id}";
+  const copyBtn = (cls: string, label: string, tab = 0) => clipIdT == null ? ""
+    : `<button class="${cls}" type="button" aria-label="${label}" title="${label}${cfg.keys === false || tab < 0 ? "" : " (i)"}"${tab < 0 ? ' tabindex="-1"' : ""}>${COPY}</button>`;
   root.innerHTML = `
     <div class="pa-tabs"><div class="pa-tablist"></div></div>
     <div class="pa-content">
@@ -110,7 +117,7 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
       <p class="pa-desc"></p>
       ${gridCfg ? `<div class="pa-grid" role="listbox" aria-label="Clips" aria-orientation="horizontal"></div>` : ""}
       ${inspCfg ? `<div class="pa-insp">
-        <div class="pa-ihead"></div>
+        <div class="pa-ihead"><span class="pa-iht"></span>${copyBtn("pa-copy", "Copy the clip's id")}</div>
         <div class="${objCfg ? "pa-views" : "pa-views1"}">
         <div class="pa-stage pa-big"><div class="pa-hud"></div>${inspCfg.title ? `<div class="pa-vt">${esc(inspCfg.title)}</div>` : ""}<div class="pa-flash" aria-hidden="true"></div>
           <div class="pa-pbar">
@@ -151,6 +158,29 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
   const filterEls = new Map<Filter, HTMLElement>();
   let gridPlay = gridCfg?.autoplay ?? true, gt = 0, ip = false, it = 0, last = performance.now(), visible = true, alive = true;
 
+  // ---- clip ids
+  async function copyText(text: string): Promise<boolean> {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* a sandboxed frame may refuse: the old way below */ }
+    const prev = document.activeElement as HTMLElement | null, ta = document.createElement("textarea");
+    ta.value = text; ta.readOnly = true; ta.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0";
+    root.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch { ok = false; }
+    ta.remove(); prev?.focus({ preventScroll: true });
+    return ok;
+  }
+  const copyTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
+  async function copyId(j: number, btn: HTMLElement | null): Promise<void> {
+    const entry = list[j];
+    if (!entry || clipIdT == null) return;
+    const ok = await copyText(fill(clipIdT, ctxOf(entry, eps[j] ?? null, j === cur && insp ? insp.frame : 0)));
+    say(ok ? "Copied the clip id" : "Could not copy the clip id");
+    if (!btn) return;
+    btn.innerHTML = ok ? COPIED : COPY; btn.classList.toggle("done", ok);
+    clearTimeout(copyTimers.get(btn));
+    copyTimers.set(btn, setTimeout(() => { btn.innerHTML = COPY; btn.classList.remove("done"); }, 1400));
+  }
+
   // ---- tiles
   const grid = $(".pa-grid");
   const tileOverlays: Overlays = { ...overlayDefaults(true), ...(gridCfg?.overlays ?? {}) };
@@ -160,13 +190,14 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
     for (let i = 0; i < N; i++) {
       const el = document.createElement("div");
       el.className = "pa-tile"; el.setAttribute("role", "option"); el.tabIndex = i === 0 ? 0 : -1; el.id = `pa-${uid}-t${i}`;
-      el.innerHTML = `<div class="pa-stage"><div class="pa-thud" aria-hidden="true"></div></div><div class="pa-cap"></div>`;
+      el.innerHTML = `<div class="pa-stage"><div class="pa-thud" aria-hidden="true"></div>${copyBtn("pa-tcopy", "Copy this clip's id", -1)}</div><div class="pa-cap"></div>`;
       grid.appendChild(el);
       const v = new View(el.querySelector(".pa-stage")!, true, tileOverlays);
       let down: number[] | null = null;
       v.canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
       v.canvas.addEventListener("pointerup", e => { if (down && Math.hypot(e.clientX - down[0]!, e.clientY - down[1]!) < 5) void inspect(i); down = null; });
       el.querySelector(".pa-cap")!.addEventListener("click", () => void inspect(i));
+      el.querySelector(".pa-tcopy")?.addEventListener("click", e => { e.stopPropagation(); void copyId(i, e.currentTarget as HTMLElement); });
       tiles.push({ el, v, hud: el.querySelector(".pa-thud")!, cap: el.querySelector(".pa-cap")! });
     }
     grid.addEventListener("keydown", e => {
@@ -253,6 +284,7 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
     clearTimeout(showBarState.t);
     showBarState.t = setTimeout(() => { if (ip || !big.matches(":hover")) big.classList.remove("show"); }, 2500);
   }
+  $(".pa-copy")?.addEventListener("click", e => void copyId(cur, e.currentTarget as HTMLElement));
   const iplay = $(".pa-iplay"), flash = $(".pa-flash");
   const setIcon = () => {
     if (!iplay || !big) return;
@@ -329,10 +361,11 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
         panelsFor = ep;
       }
       const ctx = ctxOf(entry, ep, 0);
-      const ih = $(".pa-ihead")!, hd = inspCfg?.header;
-      ih.innerHTML = inspCfg?.headerHTML ? inspCfg.headerHTML(ctx)
+      const ih = $(".pa-ihead")!, iht = $(".pa-iht")!, hd = inspCfg?.header;
+      iht.innerHTML = inspCfg?.headerHTML ? inspCfg.headerHTML(ctx)
         : hd === false || hd === "" ? "" : `${tagHTML(ctx)}${safe(fill(hd ?? "{label}", ctx))}${gridCfg ? ` <span class="pa-dim">(${esc(rec!.label)})</span>` : ""}`;
-      ih.hidden = !ih.innerHTML;
+      ih.hidden = !iht.innerHTML && clipIdT == null;
+      const cb = $(".pa-copy"); if (cb) cb.hidden = false;
       updInsp();
       emit("inspect");
       if (inspCfg?.autoplay && !ip) itoggle();
@@ -402,7 +435,7 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
     gt = 0;
     panelsFor = null;
     if (list.length) await inspect(0);
-    else if (big) { $(".pa-ihead")!.textContent = "No clip passes the filters."; }
+    else if (big) { $(".pa-ihead")!.hidden = false; $(".pa-iht")!.textContent = "No clip passes the filters."; const cb = $(".pa-copy"); if (cb) cb.hidden = true; }
   }
 
   let tabMachine: VanillaMachine<any> | null = null;
@@ -470,6 +503,10 @@ export function mount(root: HTMLElement, config: ClipsConfig): ClipsHandle {
     start: () => seekTo(0), end: () => seekTo(1e9), faster: () => bump(1), slower: () => bump(-1),
     center: () => insp?.centerOnObject(), fullscreen: fsToggle, help, gridPlay: () => setGridPlay(!gridPlay), gridRestart: () => { gt = 0; },
     nextEpisode: () => step(1), prevEpisode: () => step(-1), toggleContacts: () => toggleOverlay("contacts"), toggleForces: () => toggleOverlay("forces"),
+    copyId: () => {                                 // the focused tile's clip, else the inspected one
+      const f = tiles.findIndex(t => t.el === document.activeElement), j = f >= 0 ? f : cur;
+      void copyId(j, j === cur ? $(".pa-copy") : tiles[j]?.el.querySelector<HTMLElement>(".pa-tcopy") ?? null);
+    },
   };
   const io = new IntersectionObserver(es => { visible = es.some(x => x.isIntersecting); });
   io.observe(root);

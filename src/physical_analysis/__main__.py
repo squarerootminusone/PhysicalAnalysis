@@ -2,6 +2,8 @@
 
   validate DIR              check a clip folder: index.json, scenes and every episode file (exit 1 on a problem)
   inspect FILE.mcap [...]   an episode's header and bytes per channel
+  inspect DIR ID [...]      the same for episodes of a clip folder by id, as the viewer's copy-id button gives it
+                            (e.g. nl10_noisy/ep2), with the index entry's label and meta
   legacy OLD NEW [ID ...]   convert the bench page's old replay folder (legacy.py)
   text DIR OUT              the folder in text types only, for hosts such as claude.ai artifacts (transport.py)
 """
@@ -100,6 +102,21 @@ def validate(root):
     return problems, notes
 
 
+def resolve_ids(root, ids):
+    """Episode ids (index.json's episodes[].id, what the viewer's copy-id button copies) -> (file, entry) pairs."""
+    root = Path(root)
+    idx = json.loads((root / "index.json").read_text())
+    by_id = {e["id"]: e for r in idx.get("recordings", []) for e in r.get("episodes", [])}
+    out = []
+    for i in ids:
+        e = by_id.get(i.strip())
+        if e is None:
+            near = [k for k in by_id if k.endswith("/" + i.strip().split("/")[-1])][:5]
+            raise SystemExit(f"{i}: no such episode in {root / 'index.json'}" + (f" (maybe {', '.join(near)})" if near else ""))
+        out.append((root / e["file"], e))
+    return out
+
+
 def inspect(paths):
     import io
     from mcap.reader import make_reader
@@ -143,6 +160,13 @@ def main(argv=None):
             print("PROBLEM:", p)
         print("ok" if not problems else f"{len(problems)} problem(s)")
         return 1 if problems else 0
+    if cmd == "inspect" and len(rest) >= 2 and Path(rest[0]).is_dir():
+        for f, e in resolve_ids(rest[0], rest[1:]):
+            print(f"{e['id']}: {e.get('label', '')}")
+            if e.get("meta"):
+                print("  meta:", json.dumps(e["meta"]))
+            inspect([f])
+        return 0
     if cmd == "inspect" and rest:
         inspect(rest)
         return 0

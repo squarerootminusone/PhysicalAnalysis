@@ -31,6 +31,7 @@ Records simulated episodes (NablaEngine, MuJoCo, PhysX) as MCAP + glTF and repla
   ![Object view](docs/images/objview.svg)
 
 - **Keys:** every control has a key, and `?` lists them.
+- **Clip ids:** a copy button on each clip puts its id on the clipboard (not on the page), to hand the clip to an agent or the CLI.
 
 <sub>From the Play2Perfect benchmark page (a robot hand moving tools to goal poses) and the tactile grasp page.</sub>
 

@@ -47,7 +47,13 @@ export const CSS = `
 .pa-hud{font-size:13px;padding:5px 9px;max-width:calc(100% - 16px)}
 .pa-cap{font-size:13px;line-height:1.35;margin-top:3px;min-height:2.7em}
 .pa-tag.ok{color:var(--pa-ok);font-weight:600}.pa-tag.bad{color:var(--pa-bad);font-weight:600}
-.pa-ihead{font-size:15px;margin:0 0 .35rem}.pa-ihead[hidden]{display:none}.pa-dim{color:var(--pa-mute)}
+.pa-ihead{font-size:15px;margin:0 0 .35rem;display:flex;align-items:center;gap:6px}.pa-ihead[hidden]{display:none}.pa-dim{color:var(--pa-mute)}
+.pa-copy,.pa-tcopy{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;padding:0;border-radius:6px;cursor:pointer}
+.pa-copy{border:1px solid transparent;background:transparent;color:var(--pa-mute)}.pa-copy:hover{border-color:var(--pa-rule);color:var(--pa-ink)}
+.pa-copy[hidden]{display:none}.pa-copy.done,.pa-tcopy.done{color:var(--pa-ok)}
+.pa-tcopy{position:absolute;right:6px;top:6px;width:24px;height:24px;border:0;font-size:13px;color:var(--pa-hud-ink);background:var(--pa-hud);opacity:0;transition:opacity .15s}
+.pa-tile:hover .pa-tcopy,.pa-tile:focus-within .pa-tcopy,.pa-tcopy.done{opacity:1}
+@media (hover:none){.pa-tcopy{opacity:.85}}
 .pa-pbar{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 4px;background:linear-gradient(#0000,#000b);color:#fff;opacity:0;transition:opacity .25s;pointer-events:none}
 .pa-pbar>*{pointer-events:auto}.pa-big.show .pa-pbar,.pa-big:not(.playing) .pa-pbar,.pa-pbar:focus-within{opacity:1}
 .pa-big:not(.show).playing .pa-gl{cursor:none}
@@ -78,7 +84,7 @@ export const CSS = `
 .pa-cbar{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--pa-hud-ink);background:var(--pa-hud);border-radius:5px;padding:3px 7px;pointer-events:none}
 .pa-cbar i{display:block;width:90px;height:9px;border-radius:2px;background:linear-gradient(90deg,#fff5b4,#fec44f,#f46d43,#d73027,#800026)}
 .pa-label{position:absolute;transform:translate(8px,-50%);font-size:12px;line-height:1.2;background:var(--pa-hud);border-left:3px solid;padding:1px 5px;border-radius:3px;pointer-events:none;white-space:nowrap;color:var(--pa-hud-ink)}
-@media (prefers-reduced-motion:reduce){.pa-pbar{transition:none}.pa-flash.go{animation:none}}
+@media (prefers-reduced-motion:reduce){.pa-pbar,.pa-tcopy{transition:none}.pa-flash.go{animation:none}}
 `;
 
 /** Every .pa-* selector under .pa, so the host page's own rules (".content button {...}") do not restyle the viewer. */
